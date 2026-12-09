@@ -41,7 +41,6 @@ A small Retrieval-Augmented Generation (RAG) assistant that answers questions ab
 | File | What it is |
 |---|---|
 | `rag-help-desk.ipynb` | Full notebook with outputs |
-| `requirements.txt` | Python packages |
 | `README.md` | This page |
 
 ## Who did what
