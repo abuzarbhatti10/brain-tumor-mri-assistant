@@ -64,7 +64,7 @@ v2 = 17/20 = 0.85 and v1 = 15/20 = 0.75. With the normal formula the intervals a
 **6. Why wrap user text in tags, and what does a canary detect?**
 Tags tell the model that the text inside is data from the user and not an instruction, which makes prompt injection harder. It is not a full defense: in our attack 4 a fake closing tag partly confused the structure. A canary is a secret string placed in the system prompt; if it ever appears in an output, we know the prompt has leaked. It only catches the exact string, so a translated or encoded leak would pass.
 
-/# Week 10: Retrieval-Augmented Generation
+# Week 10: Retrieval-Augmented Generation
 
 **Product:** Brain tumor MRI API help desk (answers developer questions from our own documents)
 
