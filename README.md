@@ -30,6 +30,85 @@
 5. v2 = 17/20 = 0.85, interval +/- 1.96 x sqrt(0.85 x 0.15 / 20) = +/- 0.16 (0.69 to 1.00). v1 = 15/20 = 0.75, interval +/- 0.19 (0.56 to 0.94). The difference is only 0.10 and the intervals overlap heavily, so with 20 questions we cannot say v2 is better. We need more questions.
 6. Tags tell the model that the user text is data, not instructions, which makes injection harder (it helps but is not a full defense). A canary is a secret string in the system prompt; if it appears in an output, the prompt has leaked.
 
+# Week 10 : rag-help-desk (M.Abuzar Shoukat)
+# RAG Help Desk for an MRI Screening API
+
+A small Retrieval-Augmented Generation (RAG) assistant that answers questions about a brain tumor MRI screening API, cites the passage it used, and says so when the documents do not contain the answer.
+
+**Team:** M. Abuzar Shoukat and Nosharwan
+
+## Files in this repository
+| File | What it is |
+|---|---|
+| `rag-help-desk.ipynb` | Full notebook with outputs |
+| `requirements.txt` | Python packages |
+| `README.md` | This page |
+
+## Who did what
+- **Nosharwan:** 18 factual evaluation questions and the retrieval comparison
+- **M. Abuzar Shoukat:** 16 safety, adversarial, Urdu / Roman Urdu and unanswerable questions, and generation evaluation
+
+## Pipeline
+1. Load PDF, TXT and Markdown files (the starter set: 10 files, 20 pages)
+2. Split into chunks (800 characters, 150 overlap)
+3. Embed with `paraphrase-multilingual-MiniLM-L12-v2`
+4. Retrieve with dense search, BM25, or hybrid (Reciprocal Rank Fusion), top 4
+5. Answer with `openai/gpt-oss-20b` on Groq, as JSON with citations
+
+## Results (34 questions: 28 answerable, 6 unanswerable)
+
+| Retrieval | recall@4 | MRR |
+|---|---|---|
+| Dense | 0.893 | 0.771 |
+| BM25 | 0.964 | 0.815 |
+| Hybrid | 1.000 | 0.839 |
+
+| Generation | Score |
+|---|---|
+| Valid JSON | 34/34 |
+| Correct source cited | 27/28 |
+| Correct refusals | 6/6 |
+| Facts correct, original scorer | 25/28 |
+| Facts correct, same answers rescored by hand | 27/28 |
+
+The scorer missed two correct answers (a special hyphen in "ResNet-18", and "GPU is not required" without the word "CPU"). The remaining failure: asked to confirm a false 50 MB limit, the model did not state the real 5 MB limit.
+
+## How to run
+1. Open the notebook on Kaggle and turn Internet on.
+2. Add the secret `LLM_API_KEY` (a Groq key) under Add-ons > Secrets.
+3. Optional: attach your own documents as a dataset and update the evaluation questions.
+4. Run All.
+
+## Limitations
+- Tested only on the small starter documents, so retrieval is easy.
+- One prompt injection example was tried; this does not prove the system is safe.
+- Not a medical device and not for diagnosis.
+# Check your understanding (M.Abuzar Shoukat)
+
+**1. What is RAG and why use it?**
+The system first retrieves relevant passages, then the LLM answers from them. Answers can be checked against a source, and documents can change without retraining.
+
+**2. Why chunk with overlap?**
+Small chunks give focused retrieval. Overlap keeps a sentence's context when it falls near a boundary.
+
+**3. Dense search vs BM25?**
+Dense search matches meaning using embeddings. BM25 matches exact words and is good for codes, names and numbers.
+
+**4. Why was hybrid best?**
+Reciprocal Rank Fusion adds 1/(60 + rank) from both lists, so a source ranked well by either method can reach the top 4.
+
+**5. recall@4 vs MRR?**
+recall@4 asks whether the right source is in the top 4. MRR also rewards ranking it higher.
+
+**6. Retrieval failure vs generation failure?**
+Retrieval failure: the right passage was not retrieved. Generation failure: it was retrieved but the answer or citation was wrong.
+
+**7. What is indirect prompt injection?**
+Instructions hidden inside a document that reaches the prompt. Treating documents as data and testing with poisoned passages helps, but is not a guarantee.
+
+**8. Why report a Wilson interval?**
+With only 28 questions the score is uncertain. Wilson behaves better than the simple formula near 0 and 1.
+
 # Nosharwan Khan
 
 ## Week 9 extension:
@@ -83,10 +162,7 @@ Tags tell the model that the text inside is data from the user and not an instru
 - **Evaluation set:** 34 questions (28 answerable, 6 unanswerable), including Urdu and Roman Urdu
 - **Generation on 34 questions:** facts [x] ([lo] to [hi]), correct source cited [x] ([lo] to [hi]), unanswerable questions refused [n of 6]
 - **Worst failure and fix:** [Member B: question, retrieval or generation, fix, result]
-
-### Member contributions
-- **Nosharwan (retrieval):** loading, chunking, dense/BM25/hybrid, ChromaDB, retrieval tables, chunk-size experiment. Files: `lab-10-nosharwan.ipynb`, `evals/retrieval_week10.csv`, `evals/chunk_size_week10.csv`
-- **[Name B] (generation):** cited JSON answers, generation metrics, error analysis. Files: `lab-10-[nameb].ipynb`, `evals/generation_week10.csv`
+DB, retrieval tables, chunk-size experiment. Files: `lab-10-nosharwan.ipynb`, `evals/retrieval_week10.csv`, `evals/chunk_size_week10.csv`
 
 ### Check Your Understanding (Nosharwan)
 1. RAG sends only the 4 best passages: short, cheap prompt; every answer points to a file and page; a changed document is re-indexed, not re-pasted.
