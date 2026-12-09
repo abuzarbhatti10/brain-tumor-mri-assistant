@@ -63,3 +63,35 @@ v2 = 17/20 = 0.85 and v1 = 15/20 = 0.75. With the normal formula the intervals a
 
 **6. Why wrap user text in tags, and what does a canary detect?**
 Tags tell the model that the text inside is data from the user and not an instruction, which makes prompt injection harder. It is not a full defense: in our attack 4 a fake closing tag partly confused the structure. A canary is a secret string placed in the system prompt; if it ever appears in an output, we know the prompt has leaked. It only catches the exact string, so a translated or encoded leak would pass.
+
+/# Week 10: Retrieval-Augmented Generation
+
+**Product:** Brain tumor MRI API help desk (answers developer questions from our own documents)
+
+- **Documents:** 10 files (5 PDF, 5 txt/md), 20 pages, 20 chunks of ~800 characters (median length 317; every page fits in one chunk)
+- **Embeddings:** paraphrase-multilingual-MiniLM-L12-v2, 384 dimensions, 0.03 MB for the whole index
+- **Retrieval (k = 4, 28 answerable questions):**
+
+  | Method | recall@4 (95% Wilson) | MRR |
+  |---|---|---|
+  | Dense | 0.893 (0.73 to 0.96) | 0.771 |
+  | BM25 | 0.964 (0.82 to 0.99) | 0.815 |
+  | Hybrid (RRF) | 1.000 (0.88 to 1.00) | 0.839 |
+
+- **Chunk size chosen:** 800 (overlap 150). recall@4 is 1.0 at 300, 800 and 1500. The MRR gain at 300 (0.854 vs 0.839) is smaller than one question moving one rank. Sizes 800 and 1500 are identical because every page is shorter than 800 characters.
+- **Search method chosen:** hybrid. It has the best recall at every k from 2 upward. BM25 wins on exact terms (error codes, "/analyze without the note"), dense wins on paraphrases ("diagnose" vs "only basis for a diagnosis"). The intervals overlap, so with 28 questions we cannot claim hybrid is significantly better than BM25.
+- **Evaluation set:** 34 questions (28 answerable, 6 unanswerable), including Urdu and Roman Urdu
+- **Generation on 34 questions:** facts [x] ([lo] to [hi]), correct source cited [x] ([lo] to [hi]), unanswerable questions refused [n of 6]
+- **Worst failure and fix:** [Member B: question, retrieval or generation, fix, result]
+
+### Member contributions
+- **Nosharwan (retrieval):** loading, chunking, dense/BM25/hybrid, ChromaDB, retrieval tables, chunk-size experiment. Files: `lab-10-nosharwan.ipynb`, `evals/retrieval_week10.csv`, `evals/chunk_size_week10.csv`
+- **[Name B] (generation):** cited JSON answers, generation metrics, error analysis. Files: `lab-10-[nameb].ipynb`, `evals/generation_week10.csv`
+
+### Check Your Understanding (Nosharwan)
+1. RAG sends only the 4 best passages: short, cheap prompt; every answer points to a file and page; a changed document is re-indexed, not re-pasted.
+2. 50,000 x 384 x 4 bytes = 76.8 MB.
+3. IDF = ln((1000 - 1 + 0.5) / (1 + 0.5) + 1) = 6.50.
+4. recall@3 = 3/5 = 0.60; MRR = 2.75/5 = 0.55.
+5. Gold passage ranked first but answer wrong: fix generation (stricter prompt, stronger model, check that numbers appear in the cited passage).
+6. A prompt rule is only a request; a search filter (e.g. `where={'role': 'doctor'}`) means the model never sees forbidden passages.
