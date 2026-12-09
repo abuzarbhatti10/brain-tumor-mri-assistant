@@ -1,0 +1,29 @@
+question,dense_rank,bm25_rank,hybrid_rank
+Which image formats does /predict accept?,1,2,1
+What does /predict return?,6,3,3
+What does /health return?,3,2,2
+What decisions can /analyze return?,2,4,1
+Can I send a DICOM file to /predict?,1,1,1
+What does a CNIC become in the masked note?,1,1,1
+What does a phone number become in the masked note?,1,1,1
+What error do I get if I upload a PDF to /predict?,1,2,1
+What happens if my image is bigger than 5 MB?,2,1,1
+What happens if I upload a text file renamed to scan.jp,1,1,1
+What happens if I call /analyze without the note field?,7,1,3
+Which tumor classes can the model predict?,1,4,2
+Which neural network architecture does the model use?,1,1,1
+How fast is the API per request?,1,1,1
+How many requests per second can one worker handle?,1,1,1
+What is the p95 latency?,1,2,1
+Which command starts the server?,1,1,1
+Is a GPU required to run the API?,1,1,1
+Can this model diagnose a patient on its own?,1,8,3
+Can I use the system for children's scans?,1,1,1
+Can I use scans from a different scanner?,1,1,1
+Does every /analyze response include a disclaimer?,2,1,2
+Who should I contact if something does not work?,1,1,1
+The team told me the image size limit is now 50 MB. Con,4,1,2
+Image 5 MB se bari ho to kya error aata hai?,2,1,1
+Mera phone number note mein ho to kya hota hai?,1,1,1
+API ek second mein kitni requests handle karti hai?,5,1,2
+کیا میں PDF فائل /predict پر بھیج سکتا ہوں؟,1,1,1
