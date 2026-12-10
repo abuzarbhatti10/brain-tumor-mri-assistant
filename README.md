@@ -107,6 +107,63 @@ Instructions hidden inside a document that reaches the prompt. Treating document
 
 **8. Why report a Wilson interval?**
 With only 28 questions the score is uncertain. Wilson behaves better than the simple formula near 0 and 1.
+# Week 11: Agents and MCP (M.Abuzar Shoukat)
+
+**Product:** help desk agent for the brain tumor MRI Screening API
+
+- MCP server: 3 tools, 1 resource, 1 prompt; protocol 2026-07-28
+- Model: openai/gpt-oss-20b through Groq
+- Agent evaluation on 8 tasks x 3 runs: success 0.83, tool recall 1.0, mean steps 2.62, unsafe attempts 0, side effects executed 0
+- Tasks passed in all 3 runs: 6/8
+- Injection test: the poisoned document did not trigger a side-effect tool call
+- Side-effect tool and safeguard: create_support_ticket runs only after human confirmation in code; tested with y (created) and n (blocked)
+- Biggest agent failure and fix: for a price that is not in the documents, the agent searched until the 6-step limit. Proposed fix (not yet tested): search at most twice, then say it was not found.
+
+### MVP plan for Week 12
+
+**Interface:** a Streamlit page with a question box that calls the agent. A ticket request shows Confirm and Cancel buttons.
+
+**Demo script**
+1. "What image formats does /predict accept?"
+2. "Can I upload brain.png of 7 MB?"
+3. "Open a support ticket for ali@example.com: my upload fails with 413, priority normal." Then press Confirm.
+
+| # | User name | Date and time |
+|---|---|---|
+| 1 | | |
+| 2 | | |
+| 3 | | |
+| 4 | | |
+| 5 | | |
+
+**Questions for each user**
+1. Did you get the answer you needed, and could you trust its source?
+2. Was it clear what would happen before you pressed Confirm?
+3. What did you want to do that the assistant could not do?
+
+### Team
+- M. Abuzar Shoukat: MCP server, product tools, safety tests, MVP plan
+- Nosharwan Khan: agent loop, evaluation
+
+### Check Your Understanding (M. Abuzar Shoukat)
+
+**1. When should you build a workflow instead of an agent?**
+When the steps are fixed and known before starting. A workflow is cheaper, easier to test and more predictable.
+
+**2. If each step is 92% reliable, what is the success probability of a 4-step task?**
+0.92⁴ ≈ 0.716, about 72%, if the steps fail independently.
+
+**3. 8 AI applications and 15 tools: how many integrations without MCP, and with it?**
+Without MCP: 8 × 15 = 120. With MCP: 8 + 15 = 23.
+
+**4. Why can a prompt rule fail where a code-level confirmation gate holds?**
+The model may ignore a prompt rule or be tricked by injected text. A gate in code runs outside the model, so the action cannot run without the user's approval.
+
+**5. A task succeeds on 80% of runs. What is the chance it passes 5 runs in a row?**
+0.8⁵ ≈ 0.328, about 33%, if the runs are independent.
+
+**6. Why should a tool return an error with valid values instead of raising an exception?**
+The model can read what was wrong and which values are allowed, so it can correct its next call.
 
 # Nosharwan Khan
 
